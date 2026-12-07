@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -59,11 +58,23 @@ button {
   color: #f5c542;
   font-size: 20px;
 }
+.player {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.player img {
+  width: 110px;
+  object-fit: contain;
+}
 footer {
   text-align: center;
   color: #888;
   padding: 30px;
   font-size: 13px;
+}
+#results {
+  margin-top: 20px;
 }
 </style>
 </head>
@@ -76,16 +87,16 @@ footer {
 <p>Real athletes. Real statistics. Complete careers.</p>
 
 <select id="sport">
-<option value="football">College Football</option>
-<option value="mens">Men's College Basketball</option>
-<option value="womens">Women's College Basketball</option>
+<option value="college-football">College Football</option>
+<option value="mens-college-basketball">Men's College Basketball</option>
+<option value="womens-college-basketball">Women's College Basketball</option>
 </select>
 
 <input id="search" placeholder="Search athlete name...">
 
 <button onclick="searchAthletes()">Search Athletes</button>
 
-<div id="results"></div>
+<div id="results" aria-live="polite"></div>
 
 <div class="card">
 <h2>🏈 College Football</h2>
@@ -108,13 +119,99 @@ footer {
 AthleteBase © 2026
 <br>
 College Athlete Database
+<br>
+Version 2.0 — Athlete Search
 </footer>
 
 <script>
-function searchAthletes() {
-  document.getElementById("results").textContent =
-    "Athlete database connection coming next.";
+async function searchAthletes() {
+  const query = document.getElementById("search").value.trim();
+  const sport = document.getElementById("sport").value;
+  const results = document.getElementById("results");
+
+  if (!query) {
+    results.textContent = "Please enter an athlete's name.";
+    return;
+  }
+
+  results.textContent = "Searching real athletes...";
+
+  try {
+    const url =
+      "https://site.web.api.espn.com/apis/search/v2?query=" +
+      encodeURIComponent(query) +
+      "&limit=20";
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    const players = (data.results || [])
+      .filter(group => group.type === "player")
+      .flatMap(group => group.contents || [])
+      .filter(player =>
+        player.league === sport ||
+        (player.link?.web || "").includes("/" + sport + "/")
+      );
+
+    results.replaceChildren();
+
+    if (players.length === 0) {
+      results.textContent =
+        "No matching athletes found. Check the name and selected sport.";
+      return;
+    }
+
+    players.forEach(player => {
+      const card = document.createElement("div");
+      card.className = "card player";
+
+      const photo = document.createElement("img");
+      photo.alt = player.displayName || "Athlete";
+      photo.onerror = () => photo.remove();
+
+      if (player.image?.default) {
+        photo.src = player.image.default;
+        card.append(photo);
+      }
+
+      const info = document.createElement("div");
+
+      const name = document.createElement("h2");
+      name.textContent = player.displayName || "Unknown athlete";
+
+      const team = document.createElement("p");
+      team.textContent = player.subtitle || "Team unavailable";
+
+      const match = (player.link?.web || "")
+        .match(/\/id\/(\d+)/);
+
+      const athleteId = document.createElement("p");
+      athleteId.textContent =
+        "Athlete ID: " + (match ? match[1] : "Unavailable");
+
+      info.append(name, team, athleteId);
+      card.append(info);
+      results.append(card);
+    });
+
+  } catch (error) {
+    results.textContent =
+      "Data connection failed: " + error.message;
+  }
 }
+
+document.getElementById("search")
+  .addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+      searchAthletes();
+    }
+  });
 </script>
+
 </body>
 </html>
