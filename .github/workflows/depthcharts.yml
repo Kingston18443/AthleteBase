@@ -1,0 +1,18 @@
+name: Update Depth Charts
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test CFB Update API
+        env:
+          CFBUPDATE_API_KEY: ${{ secrets.CFBUPDATE_API_KEY }}
+        run: |
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CFBUPDATE_API_KEY" \
+            "https://cfbupdate.com/api/v1/developer/organizations/auburn/depth-charts?type=offense" \
+            -o response.json
+          python -c "import json; d=json.load(open('response.json')); assert d.get('data'); print('API connection successful')"
