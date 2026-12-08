@@ -2,66 +2,18 @@ name: Update Depth Charts
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 12 * * *"
-
-permissions:
-  contents: write
 
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Download full depth charts
+      - name: Test full team depth chart
         env:
           CFBUPDATE_API_KEY: ${{ secrets.CFBUPDATE_API_KEY }}
         run: |
-          python <<'PY'
-          import json, os, urllib.request, time
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CFBUPDATE_API_KEY" \
+            "https://cfbupdate.com/api/v1/developer/organizations/auburn/depth-charts?season=2026" \
+            -o response.json
 
-          base = "https://cfbupdate.com/api/v1/developer"
-          headers = {
-              "Authorization": "Bearer " + os.environ["CFBUPDATE_API_KEY"],
-              "Accept": "application/json"
-          }
-
-          def get(path):
-              req = urllib.request.Request(base + path, headers=headers)
-              with urllib.request.urlopen(req, timeout=60) as r:
-                  return json.load(r)
-
-          directory = get("/depth-charts?season=2026")
-          teams = {}
-
-          for chart in directory["data"]:
-              org = chart["relationships"]["organization"]["attributes"]
-              teams[org["slug"]] = org
-
-          results = []
-          for slug in sorted(teams):
-              data = get("/organizations/" + slug + "/depth-charts?season=2026")
-              results.extend(data["data"])
-              print("Downloaded:", slug)
-              time.sleep(2)
-
-          assert any(
-              c.get("relationships", {}).get("positions")
-              for c in results
-          ), "No player positions returned"
-
-          with open("depthcharts.json", "w") as f:
-              json.dump({"data": results}, f)
-
-          print("Teams:", len(teams))
-          print("Depth charts:", len(results))
-          PY
-
-      - name: Save depth charts
-        run: |
-          git config user.name "AthleteBase Bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add depthcharts.json
-          git diff --cached --quiet || git commit -m "Update full depth charts"
-          git push
+          python -c "import json; d=json.load(open('response.json')); print('Records:',len(d['data'])); print('Fields:',list(d['data'][0].keys())); print('Relationships:',list(d['data'][0].get('relationships',{}).keys()))"
