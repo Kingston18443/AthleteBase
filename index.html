@@ -1,938 +1,302 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AthleteBase</title>
 <style>
 *{box-sizing:border-box}
-:root{
---gold:#f5c542;
---bg:#090b10;
---card:#151820;
---border:#292d36
-}
-body{
-margin:0;
-background:var(--bg);
-color:white;
-font-family:Arial,sans-serif
-}
-header{
-padding:22px;
-border-bottom:1px solid var(--border);
-background:#101219
-}
-.brand{
-font-size:32px;
-font-weight:bold;
-color:var(--gold);
-cursor:pointer
-}
-.tagline{
-font-size:12px;
-color:#aaa;
-margin-top:5px
-}
-nav{
-display:flex;
-overflow-x:auto;
-gap:8px;
-padding:12px;
-background:#101219;
-border-bottom:1px solid var(--border)
-}
-nav button{
-white-space:nowrap;
-background:#242832;
-color:white
-}
-main{
-max-width:1200px;
-margin:auto;
-padding:16px
-}
-h2,h3{color:var(--gold)}
-p{color:#aaa;line-height:1.5}
-input,select{
-width:100%;
-padding:14px;
-margin:6px 0;
-background:#191c24;
-color:white;
-border:1px solid #444;
-border-radius:9px;
-font-size:16px
-}
-button{
-background:var(--gold);
-color:#111;
-padding:12px;
-border:0;
-border-radius:8px;
-font-size:14px;
-font-weight:bold;
-cursor:pointer
-}
-button:hover{opacity:.85}
-.full{width:100%;margin-top:8px}
-.card{
-background:var(--card);
-border:1px solid var(--border);
-border-radius:12px;
-padding:16px;
-margin:12px 0
-}
-.player{
-display:flex;
-align-items:center;
-gap:14px;
-cursor:pointer
-}
-.player:hover{border-color:var(--gold)}
-.player img{
-width:90px;
-object-fit:contain
-}
-.profile-photo{
-width:180px;
-max-width:100%
-}
-.logo{
-width:60px;
-height:60px;
-object-fit:contain
-}
-.grid{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
-gap:10px
-}
-.stat{
-background:#20242d;
-padding:13px;
-border-radius:9px
-}
-.stat strong{
-display:block;
-color:var(--gold);
-font-size:18px;
-margin-top:7px
-}
-.actions{
-display:flex;
-gap:8px;
-flex-wrap:wrap;
-margin:12px 0
-}
-.small{
-font-size:12px;
-color:#aaa
-}
-.table-wrap{overflow-x:auto}
-table{
-border-collapse:collapse;
-width:100%;
-font-size:14px
-}
-th,td{
-padding:12px;
-border-bottom:1px solid #333;
-white-space:nowrap;
-text-align:left
-}
-th{color:var(--gold)}
-footer{
-text-align:center;
-padding:30px;
-font-size:12px;
-color:#888
-}
-.hero{
-padding:18px;
-background:linear-gradient(130deg,#222016,#151820);
-border:1px solid #514422;
-border-radius:12px
-}
+body{margin:0;background:#090b10;color:white;font-family:Arial,sans-serif}
+header{padding:22px;color:#f5c542;font-size:32px;font-weight:bold;background:#151820}
+main{max-width:1100px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#151820}
+button{background:#f5c542;color:black;border:0;padding:13px;border-radius:8px;font-weight:bold;cursor:pointer;white-space:nowrap}
+input,select{width:100%;padding:14px;margin:8px 0;background:#20242d;color:white;border:1px solid #444;border-radius:8px;font-size:16px}
+.card{background:#151820;border:1px solid #30343d;border-radius:12px;padding:16px;margin:12px 0}
+h2,h3,a{color:#f5c542}
+p{color:#aaa}
+a{cursor:pointer}
+.player{display:flex;align-items:center;gap:15px;cursor:pointer}
+.photo{width:100px;object-fit:contain}
+.large{width:190px;max-width:100%}
+.logo{width:42px;vertical-align:middle;margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:#252933;padding:15px;border-radius:9px;color:#aaa}
+.stat b{display:block;color:#f5c542;font-size:21px;margin-top:7px}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%}
+td,th{padding:12px;border-bottom:1px solid #333;white-space:nowrap;text-align:left}
+th{color:#f5c542}
+footer{text-align:center;color:#888;padding:25px}
 </style>
 </head>
 <body>
-
-<header>
-<div class="brand" onclick="goHome()">AthleteBase</div>
-<div class="tagline">THE COLLEGE ATHLETE DATABASE</div>
-</header>
-
+<header onclick="location.href=location.pathname">AthleteBase</header>
 <nav>
-<button onclick="goHome()">Athletes</button>
-<button onclick="loadTeams()">Teams</button>
-<button onclick="loadConferences()">Conferences</button>
-<button onclick="showFavorites()">Favorites</button>
-<button onclick="showCompare()">Compare</button>
-<button onclick="showLeaders()">Leaders</button>
+<button onclick="home()">Athletes</button>
+<button onclick="teams()">Teams</button>
+<button onclick="favoritesPage()">Favorites</button>
+<button onclick="comparePage()">Compare</button>
+<button onclick="rankings()">Rankings</button>
+<button onclick="standings()">Standings</button>
 </nav>
-
 <main>
-
-<select id="sport" onchange="goHome()">
+<select id="sport" onchange="home()">
 <option value="college-football">College Football</option>
 <option value="mens-college-basketball">Men's Basketball</option>
 <option value="womens-college-basketball">Women's Basketball</option>
 </select>
-
-<div id="home">
-<div class="hero">
+<div id="searchbox">
 <h1>Discover College Athletes</h1>
-<p>Real athletes. Real statistics. Explore college careers.</p>
-<input id="search" placeholder="Search athlete name...">
-<button class="full" onclick="searchAthletes()">Search Athletes</button>
+<p>Real athletes. Real statistics. College careers.</p>
+<input id="query" placeholder="Search athlete name">
+<button onclick="search()">Search Athletes</button>
 </div>
-</div>
-
-<div id="results" aria-live="polite"></div>
-
+<div id="out"></div>
 </main>
-
-<footer>
-AthleteBase © 2026<br>
-Version 4.0 — College Athlete Database<br>
-Independent sports database.<br>
-Data retrieved from ESPN endpoints.
-</footer>
-
+<footer>AthleteBase © 2026<br>Version 5.0<br>Independent database · ESPN data</footer>
 <script>
-const siteAPI="https://site.api.espn.com/apis/site/v2/sports/";
-const webAPI="https://site.web.api.espn.com/apis/";
-
-const results=document.getElementById("results");
-const home=document.getElementById("home");
-const sportSelect=document.getElementById("sport");
-
-let requestNumber=0;
-let comparePlayers=[];
-let rosterPlayers=[];
-
-function readSaved(key){
+const S="https://site.api.espn.com/apis/site/v2/sports/";
+const W="https://site.web.api.espn.com/apis/";
+const out=document.getElementById("out");
+const sport=document.getElementById("sport");
+const box=document.getElementById("searchbox");
+let compare=[];
+let token=0;
+let fav=[];
+try{fav=JSON.parse(localStorage.getItem("athletebase-favorites")||"[]")}catch{}
+const path=s=>(s==="college-football"?"football/":"basketball/")+s;
+const year=()=>new Date().getFullYear()-(new Date().getMonth()<6?1:0);
+const label=(y,s)=>s==="college-football"?y:y+"–"+String(+y+1).slice(-2);
+const apiYear=(y,s)=>+y+(s==="college-football"?0:1);
+const esc=v=>String(v??"Unavailable").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const logo=id=>/^\d+$/.test(String(id))?"https://a.espncdn.com/i/teamlogos/ncaa/500/"+id+".png":"";
+const photo=(id,s)=>"https://a.espncdn.com/i/headshots/"+s+"/players/full/"+id+".png";
+function img(url,cls){
 try{
-return JSON.parse(localStorage.getItem(key)||"[]");
-}catch{return []}
-}
-
-let favorites=readSaved("athletebase-favorites");
-
-function sportPath(sport){
-return sport==="college-football"
-?"football/"+sport
-:"basketball/"+sport;
-}
-
-function esc(value){
-return String(value??"Unavailable")
-.replace(/&/g,"&amp;")
-.replace(/</g,"&lt;")
-.replace(/>/g,"&gt;")
-.replace(/"/g,"&quot;")
-.replace(/'/g,"&#39;");
-}
-
-function safeURL(value){
-try{
-const url=new URL(value);
-return url.protocol==="https:"?url.href:"";
+if(new URL(url).protocol!=="https:")return "";
+return '<img class="'+cls+'" src="'+esc(url)+'" onerror="this.remove()" alt="">'
 }catch{return ""}
 }
-
-function picture(url,cls){
-const src=safeURL(url);
-return src
-?'<img class="'+cls+'" src="'+esc(src)+'" alt="" onerror="this.remove()">'
-:"";
+async function get(url){
+const r=await fetch(url);
+if(!r.ok)throw Error("HTTP "+r.status);
+return r.json()
 }
-
-async function getJSON(url){
-const response=await fetch(url);
-if(!response.ok)throw new Error("HTTP "+response.status);
-return response.json();
-}
-
-function startPage(message){
-requestNumber++;
-home.style.display="none";
-results.textContent=message||"";
+async function opt(url){try{return await get(url)}catch{return {}}}
+function page(text=""){
+box.hidden=true;
+out.textContent=text;
 history.replaceState(null,"",location.pathname);
-return requestNumber;
+return ++token
 }
-
-function goHome(){
-requestNumber++;
-home.style.display="block";
-results.replaceChildren();
-history.replaceState(null,"",location.pathname);
+function home(){
+page();
+box.hidden=false
 }
-
-function playerID(player){
-const match=(player.link?.web||"").match(/\/id\/(\d+)/);
-return match?.[1]||
-(/^\d+$/.test(String(player.id))?String(player.id):"");
+function stat(k,v){
+return '<div class="stat">'+esc(k)+'<b>'+esc(v)+'</b></div>'
 }
-
-function playerCard(name,team,photo,id,sport){
-const card=document.createElement("div");
-card.className="card player";
-
-card.innerHTML=picture(photo,"")+
-"<div><h2>"+esc(name)+"</h2><p>"+
-esc(team)+"</p><span class='small'>"+
-(id?"View AthleteBase profile →":"Profile unavailable")+
-"</span></div>";
-
-if(id){
-card.tabIndex=0;
-card.setAttribute("role","button");
-card.onclick=()=>openPlayer(id,sport,{name,team,photo});
-card.onkeydown=e=>{
-if(e.key==="Enter")card.click();
-};
+function cls(a){
+let v=a.experience?.displayValue||a.experience?.name||a.classYear||a.year;
+if(typeof v!=="string")return "Unavailable";
+return ({freshman:"FR",sophomore:"SO",junior:"JR",senior:"SR","redshirt freshman":"RS-FR","redshirt sophomore":"RS-SO","redshirt junior":"RS-JR","redshirt senior":"RS-SR",graduate:"GR"})[v.toLowerCase()]||v
 }
-return card;
+function tbl(headers,rows){
+return '<div class="scroll"><table><tr>'+headers.map(h=>"<th>"+esc(h)+"</th>").join("")+"</tr>"+rows.map(r=>"<tr>"+r.map(v=>"<td>"+v+"</td>").join("")+"</tr>").join("")+"</table></div>"
 }
-
-async function searchAthletes(){
-const query=document.getElementById("search").value.trim();
-const sport=sportSelect.value;
-const req=++requestNumber;
-
-if(!query){
-results.textContent="Enter an athlete name.";
-return;
+function btn(parent,text,fn){
+let b=document.createElement("button");
+b.textContent=text;b.onclick=fn;parent.append(b);return b
 }
-
-home.style.display="block";
-results.textContent="Searching real athletes...";
-
+function card(name,team,id,s,picture,extra=""){
+let d=document.createElement("div");
+d.className="card player";
+d.innerHTML=img(picture||photo(id,s),"photo")+"<div><h3>"+esc(name)+"</h3><p>"+esc(team)+"</p>"+esc(extra)+"</div>";
+if(/^\d+$/.test(String(id)))d.onclick=()=>player(id,s,{name,team,picture});
+return d
+}
+function teamLink(id,name,s,y){
+let text=img(logo(id),"logo")+esc(name);
+return /^\d+$/.test(String(id))?'<a href="?sport='+encodeURIComponent(s)+'&team='+id+'&year='+y+'">'+text+'</a>':text
+}
+async function search(){
+let q=document.getElementById("query").value.trim(),s=sport.value,n=++token;
+if(!q)return;
+out.textContent="Searching...";
 try{
-const data=await getJSON(
-webAPI+"search/v2?query="+
-encodeURIComponent(query)+"&limit=50"
-);
-
-if(req!==requestNumber)return;
-
-const players=(data.results||[])
-.filter(g=>g.type==="player")
-.flatMap(g=>g.contents||[])
-.filter(p=>p.league===sport||
-(p.link?.web||"").includes("/"+sport+"/"));
-
-results.replaceChildren();
-
-if(!players.length){
-results.textContent="No matching athletes found.";
-return;
-}
-
+let d=await get(W+"search/v2?query="+encodeURIComponent(q)+"&limit=50");
+if(n!==token)return;
+let players=(d.results||[]).filter(g=>g.type==="player").flatMap(g=>g.contents||[]).filter(p=>p.league===s||(p.link?.web||"").includes("/"+s+"/"));
+out.replaceChildren();
 players.forEach(p=>{
-results.append(playerCard(
-p.displayName,p.subtitle,
-p.image?.default,playerID(p),sport
-));
+let id=(p.link?.web||"").match(/\/id\/(\d+)/)?.[1];
+out.append(card(p.displayName,p.subtitle,id,s,p.image?.default))
 });
-
-}catch(e){
-if(req===requestNumber)
-results.textContent="Search failed: "+e.message;
+if(!players.length)out.textContent="No matching athletes."
+}catch(e){if(n===token)out.textContent="Search failed: "+e.message}
 }
+async function data(id,s){
+let b=W+"common/v3/sports/"+path(s)+"/athletes/"+id;
+let [bio,o,st,g]=await Promise.all([opt(b),opt(b+"/overview"),opt(b+"/stats"),opt(b+"/gamelog")]);
+return {a:bio.athlete||o.athlete||bio,o,st,g}
 }
-
-function statBox(label,value){
-return "<div class='stat'>"+esc(label)+
-"<strong>"+esc(value)+"</strong></div>";
+function cats(st){
+let c=st.categories||st.statistics?.categories||[];
+return Array.isArray(c)?c:[]
 }
-
-async function fetchPlayer(id,sport){
-const path=sportPath(sport);
-const base=webAPI+"common/v3/sports/"+path+
-"/athletes/"+id;
-
-const responses=await Promise.allSettled([
-getJSON(base),
-getJSON(base+"/overview"),
-getJSON(base+"/stats")
-]);
-
-const bio=responses[0].status==="fulfilled"
-?responses[0].value:{};
-
-const overview=responses[1].status==="fulfilled"
-?responses[1].value:{};
-
-const stats=responses[2].status==="fulfilled"
-?responses[2].value:{};
-
-const a=bio.athlete||overview.athlete||
-(bio.displayName?bio:{});
-
-return {a,overview,stats};
-}
-
-function statCategories(stats){
-const c=stats.categories||
-stats.statistics?.categories||[];
-return Array.isArray(c)?c:[];
-}
-
-function statValue(v){
-return typeof v==="object"&&v!==null
-?v.displayValue??v.value??"Unavailable"
-:v;
-}
-
-function extractQuickStats(overview){
-const quick=overview.statistics;
-const output=[];
-
-if(quick&&Array.isArray(quick.splits)){
-quick.splits.forEach(split=>{
-if(!Array.isArray(split.stats))return;
-
-const labels=quick.labels||[];
-
-split.stats.forEach((v,i)=>{
-if(labels[i]){
-output.push({
-label:labels[i],
-value:statValue(v),
-category:split.displayName||"Statistics"
+function val(v){return typeof v==="object"&&v?v.displayValue??v.value:v}
+async function player(id,s,f={}){
+let n=page("Loading athlete...");
+sport.value=s;
+history.replaceState(null,"","?sport="+s+"&player="+id);
+let {a,o,st,g}=await data(id,s);
+if(n!==token)return;
+let t=a.team||{},name=a.displayName||a.fullName||f.name||"Athlete "+id;
+let team=t.displayName||t.name||f.team;
+let p={id:String(id),sport:s,name,team,photo:a.headshot?.href||f.picture||photo(id,s)};
+out.innerHTML='<div class="card">'+img(p.photo,"large")+"<h1>"+esc(name)+"</h1><h2>"+teamLink(t.id,team,s,year())+'</h2><div class="grid">'+stat("Position",a.position?.displayName)+stat("Jersey",a.jersey)+stat("Class",cls(a))+stat("Height",a.displayHeight)+stat("Weight",a.displayWeight)+stat("Hometown",[a.birthPlace?.city,a.birthPlace?.state].filter(Boolean).join(", ")||null)+stat("High School",a.highSchool?.name||a.highSchool)+"</div></div>";
+btn(out,"Favorite",()=>{
+if(!fav.some(x=>x.id===p.id&&x.sport===s))fav.push(p);
+try{localStorage.setItem("athletebase-favorites",JSON.stringify(fav))}catch{}
 });
-}
+btn(out,"Add to Compare",()=>{
+if(!compare.some(x=>x.id===p.id&&x.sport===s)){compare.push(p);compare=compare.slice(-2)}
 });
-});
-}
-return output;
-}
-
-async function openPlayer(id,sport,fallback={}){
-if(!/^\d+$/.test(String(id)))return;
-
-const req=startPage("Loading athlete profile...");
-sportSelect.value=sport;
-
-history.replaceState(null,"",
-"?sport="+encodeURIComponent(sport)+
-"&player="+encodeURIComponent(id));
-
-const {a,overview,stats}=await fetchPlayer(id,sport);
-
-if(req!==requestNumber)return;
-
-const team=a.team||{};
-const birthplace=a.birthPlace||{};
-
-const hometown=[
-birthplace.city,
-birthplace.state,
-birthplace.country
-].filter(Boolean).join(", ");
-
-const name=a.displayName||a.fullName||
-fallback.name||"Athlete "+id;
-
-const teamName=team.displayName||
-team.name||fallback.team;
-
-const photo=a.headshot?.href||
-fallback.photo||
-"https://a.espncdn.com/i/headshots/"+
-sport+"/players/full/"+id+".png";
-
-const player={
-id:String(id),sport,name,
-team:teamName,photo
-};
-
-results.innerHTML=
-"<button onclick='goHome()'>← Back to search</button>"+
-"<div class='card'>"+
-picture(photo,"profile-photo")+
-"<h1>"+esc(name)+"</h1>"+
-picture(team.logos?.[0]?.href||team.logo,"logo")+
-"<h2>"+esc(teamName)+"</h2>"+
-"<div class='grid'>"+
-statBox("Position",a.position?.displayName||
-a.position?.abbreviation)+
-statBox("Jersey",a.jersey)+
-statBox("Height",a.displayHeight)+
-statBox("Weight",a.displayWeight)+
-statBox("Class",a.experience?.displayValue||
-a.experience?.name)+
-statBox("Hometown",hometown||null)+
-statBox("High School",a.highSchool?.name||
-(typeof a.highSchool==="string"?a.highSchool:null))+
-statBox("Athlete ID",id)+
-"</div></div>";
-
-const actions=document.createElement("div");
-actions.className="actions";
-
-const favorite=document.createElement("button");
-
-function favoriteLabel(){
-favorite.textContent=favorites.some(p=>
-p.id===player.id&&p.sport===player.sport)
-?"★ Remove Favorite":"☆ Add Favorite";
-}
-
-favoriteLabel();
-
-favorite.onclick=()=>{
-const index=favorites.findIndex(p=>
-p.id===player.id&&p.sport===player.sport);
-
-if(index>=0)favorites.splice(index,1);
-else favorites.push(player);
-
-try{
-localStorage.setItem(
-"athletebase-favorites",
-JSON.stringify(favorites)
-);
-}catch{}
-favoriteLabel();
-};
-
-const compare=document.createElement("button");
-compare.textContent="Add to Compare";
-
-compare.onclick=()=>{
-if(!comparePlayers.some(p=>
-p.id===player.id&&p.sport===player.sport)){
-if(comparePlayers.length>=2)comparePlayers.shift();
-comparePlayers.push(player);
-}
-compare.textContent="Added ("+comparePlayers.length+"/2)";
-};
-
-const share=document.createElement("button");
-share.textContent="Copy Profile Link";
-share.onclick=async()=>{
-try{
-await navigator.clipboard.writeText(location.href);
-share.textContent="Copied!";
-}catch{
-share.textContent="Copy browser URL";
-}
-};
-
-actions.append(favorite,compare,share);
-results.append(actions);
-
-renderStats(overview,stats);
-renderCareer(a,stats,teamName);
-
-if(!a.displayName&&!a.fullName){
-const note=document.createElement("p");
-note.textContent="Detailed biography unavailable from the current data source.";
-results.append(note);
-}
-}
-
-function renderStats(overview,stats){
-const section=document.createElement("div");
-section.className="card";
-section.innerHTML="<h2>Player Statistics</h2>";
-
-let count=0;
-const quick=extractQuickStats(overview);
-
-if(quick.length){
-const grid=document.createElement("div");
-grid.className="grid";
-
-grid.innerHTML=quick.map(s=>
-statBox(s.category+" · "+s.label,s.value)
-).join("");
-
-section.append(grid);
-count++;
-}
-
-statCategories(stats).forEach(category=>{
-const labels=category.labels||category.names||[];
-const rows=category.statistics||category.seasons||[];
-
-if(!Array.isArray(rows)||!labels.length)return;
-
-let body="";
-
-rows.forEach(row=>{
-if(!Array.isArray(row.stats))return;
-
-const season=row.season?.displayName||
-row.season?.year||row.displayName||"Season";
-
-const team=row.team?.displayName||
-row.team?.name||row.teamSlug||"—";
-
-body+="<tr><td>"+esc(season)+"</td><td>"+
-esc(team)+"</td>"+
-row.stats.map(v=>"<td>"+esc(statValue(v))+
-"</td>").join("")+"</tr>";
-});
-
-if(!body)return;
-
-const table=document.createElement("div");
-table.className="table-wrap";
-
-table.innerHTML=
-"<h3>"+esc(category.displayName||
-category.name||"Career Statistics")+"</h3>"+
-"<table><thead><tr><th>Season</th><th>Team</th>"+
-labels.map(l=>"<th>"+esc(l)+"</th>").join("")+
-"</tr></thead><tbody>"+body+"</tbody></table>";
-
-section.append(table);
-count++;
-});
-
-if(!count){
-section.innerHTML+=
-"<p>Statistics unavailable from the current data source.</p>";
-}
-
-results.append(section);
-}
-
-function renderCareer(a,stats,teamName){
-const card=document.createElement("div");
-card.className="card";
-card.innerHTML="<h2>College Career</h2>";
-
-const seasons=new Map();
-
-statCategories(stats).forEach(category=>{
-const rows=category.statistics||category.seasons||[];
-
+btn(out,"Copy Profile Link",()=>navigator.clipboard.writeText(location.href).catch(()=>alert("Copy the browser URL")));
+let historyRows=new Map(),tables="";
+cats(st).forEach(c=>{
+let rows=c.statistics||c.seasons||[],headers=c.labels||c.names||[];
 if(!Array.isArray(rows))return;
-
-rows.forEach(row=>{
-const season=row.season?.displayName||
-row.season?.year;
-
-const team=row.team?.displayName||
-row.team?.name;
-
-if(season&&team){
-seasons.set(season+"|"+team,{season,team});
-}
+let values=[];
+rows.forEach(r=>{
+let y=Number(r.season?.year),start=y-(s==="college-football"?0:1);
+let tm=r.team||{},tn=tm.displayName||tm.name||r.teamName||r.teamSlug;
+let tid=tm.id||r.teamId;
+if(y&&tn)historyRows.set(start+"|"+tn,[esc(label(start,s)),teamLink(tid,tn,s,start),esc(cls(r))]);
+if(Array.isArray(r.stats))values.push([esc(r.season?.displayName||(y?label(start,s):r.displayName||"Career")),teamLink(tid,tn,s,y?start:year()),...r.stats.map(v=>esc(val(v)))])
 });
+if(values.length&&headers.length)tables+="<h3>"+esc(c.displayName||c.name)+"</h3>"+tbl(["Season","College",...headers],values)
 });
-
-if(seasons.size){
-const rows=[...seasons.values()].sort(
-(a,b)=>String(a.season).localeCompare(String(b.season))
-);
-
-card.innerHTML+=
-"<div class='table-wrap'><table>"+
-"<tr><th>Season</th><th>College</th></tr>"+
-rows.map(r=>"<tr><td>"+esc(r.season)+
-"</td><td>"+esc(r.team)+"</td></tr>").join("")+
-"</table></div>";
-}else{
-card.innerHTML+="<p>Listed college: "+
-esc(teamName)+"</p>";
-}
-
-card.innerHTML+=
-"<h3>Transfer History</h3>"+
-"<p>Complete transfer history is not available. College changes may appear in the season table above.</p>"+
-"<h3>Recruiting Information</h3>"+
-"<p>High school: "+esc(a.highSchool?.name||
-(typeof a.highSchool==="string"?a.highSchool:null))+
-"</p><p>Recruiting rankings are not currently connected.</p>";
-
-results.append(card);
-}
-
-async function getTeams(sport){
-const data=await getJSON(
-siteAPI+sportPath(sport)+"/teams?limit=1000"
-);
-
-return (data.sports||[])
-.flatMap(s=>s.leagues||[])
-.flatMap(l=>l.teams||[])
-.map(t=>t.team||t)
-.sort((a,b)=>
-(a.displayName||"").localeCompare(b.displayName||""));
-}
-
-function teamConference(t){
-return t.conference?.name||
-t.groups?.name||
-t.group?.name||
-(t.groups?.id?"Group "+t.groups.id:null)||
-"Conference unavailable";
-}
-
-async function loadTeams(){
-const sport=sportSelect.value;
-const req=startPage("Loading college teams...");
-
-try{
-const teams=await getTeams(sport);
-if(req!==requestNumber)return;
-renderTeamDirectory(teams,sport);
-}catch(e){
-if(req===requestNumber)
-results.textContent="Teams unavailable: "+e.message;
-}
-}
-
-function renderTeamDirectory(teams,sport){
-results.innerHTML="<h1>College Teams</h1>"+
-"<p>"+teams.length+" teams available</p>";
-
-const filter=document.createElement("input");
-filter.placeholder="Search college teams...";
-
-const conference=document.createElement("select");
-
-const names=[...new Set(
-teams.map(teamConference)
-)].sort();
-
-conference.innerHTML="<option value=''>All Conferences</option>"+
-names.map(n=>"<option value='"+esc(n)+"'>"+
-esc(n)+"</option>").join("");
-
-const list=document.createElement("div");
-
-results.append(filter,conference,list);
-
-function render(){
-list.replaceChildren();
-
-teams.filter(t=>
-(t.displayName||"").toLowerCase()
-.includes(filter.value.toLowerCase())&&
-(!conference.value||
-teamConference(t)===conference.value)
-).forEach(t=>{
-const card=document.createElement("div");
-card.className="card player";
-card.innerHTML=picture(t.logos?.[0]?.href,"logo")+
-"<div><h3>"+esc(t.displayName)+"</h3>"+
-"<p>"+esc(teamConference(t))+
-"</p><span class='small'>View team →</span></div>";
-
-card.onclick=()=>loadRoster(t.id,sport,t.displayName,t);
-list.append(card);
-});
-}
-
-filter.oninput=render;
-conference.onchange=render;
-render();
-}
-
-async function loadConferences(){
-const sport=sportSelect.value;
-const req=startPage("Loading conferences...");
-
-try{
-const teams=await getTeams(sport);
-if(req!==requestNumber)return;
-
-const groups={};
-
-teams.forEach(t=>{
-const name=teamConference(t);
-(groups[name]??=[]).push(t);
-});
-
-results.innerHTML="<h1>College Conferences</h1>";
-
-Object.keys(groups).sort().forEach(name=>{
-const card=document.createElement("div");
-card.className="card player";
-card.innerHTML="<div><h2>"+esc(name)+
-"</h2><p>"+groups[name].length+
-" teams</p></div>";
-
-card.onclick=()=>renderTeamDirectory(groups[name],sport);
-results.append(card);
-});
-
-}catch(e){
-if(req===requestNumber)
-results.textContent="Conferences unavailable: "+e.message;
-}
-}
-
-async function getRoster(id,sport){
-const data=await getJSON(
-siteAPI+sportPath(sport)+"/teams/"+
-encodeURIComponent(id)+"/roster"
-);
-
-return (data.athletes||[])
-.flatMap(g=>Array.isArray(g.items)?g.items:[g]);
-}
-
-async function loadRoster(id,sport,teamName,team={}){
-const req=startPage("Loading team roster...");
-
-try{
-const players=await getRoster(id,sport);
-if(req!==requestNumber)return;
-
-rosterPlayers=players.map(p=>({
-...p,sport,teamName
+out.insertAdjacentHTML("beforeend",'<div class="card"><h2>College Career History</h2>'+(historyRows.size?tbl(["Season","College","Class"],[...historyRows.values()]):"<p>Historical records unavailable.</p>")+"</div>");
+let quick=o.statistics||{};
+let summary=(quick.splits||[]).flatMap(r=>(r.stats||[]).map((v,i)=>stat((r.displayName||"")+" "+(quick.labels?.[i]||""),val(v)))).join("");
+out.insertAdjacentHTML("beforeend",'<div class="card"><h2>Statistics</h2><div class="grid">'+summary+"</div>"+(tables||(!summary?"<p>Statistics unavailable.</p>":""))+"</div>");
+let logs="";
+(g.seasonTypes||[]).forEach(t=>(t.categories||[]).forEach(c=>{
+let rows=(c.events||[]).filter(e=>Array.isArray(e.stats)).map(e=>[esc(g.events?.[e.eventId]?.gameDate||""),esc(g.events?.[e.eventId]?.opponent?.displayName),...e.stats.map(v=>esc(val(v)))]);
+if(rows.length)logs+=tbl(["Date","Opponent",...(g.labels||g.names||[])],rows)
 }));
-
-results.innerHTML=
-"<button onclick='loadTeams()'>← All teams</button>"+
-"<div class='card'>"+
-picture(team.logos?.[0]?.href,"logo")+
-"<h1>"+esc(teamName)+"</h1>"+
-"<p>"+players.length+" athletes</p></div>";
-
-const leaderButton=document.createElement("button");
-leaderButton.textContent="View Roster Statistical Leaders";
-leaderButton.onclick=showLeaders;
-results.append(leaderButton);
-
-const search=document.createElement("input");
-search.placeholder="Search roster...";
-
-const position=document.createElement("select");
-
-const positions=[...new Set(
-players.map(p=>p.position?.abbreviation)
-.filter(Boolean)
-)].sort();
-
-position.innerHTML="<option value=''>All Positions</option>"+
-positions.map(p=>"<option>"+esc(p)+"</option>").join("");
-
-const year=document.createElement("select");
-
-const years=[...new Set(
-players.map(p=>p.experience?.displayValue||
-p.experience?.name).filter(Boolean)
-)].sort();
-
-year.innerHTML="<option value=''>All Classes</option>"+
-years.map(y=>"<option>"+esc(y)+"</option>").join("");
-
-const list=document.createElement("div");
-results.append(search,position,year,list);
-
+out.insertAdjacentHTML("beforeend",'<div class="card"><h2>Game Logs</h2>'+(logs||"<p>Game logs unavailable.</p>")+"</div>")
+}
+async function teams(){
+let s=sport.value,n=page("Loading teams...");
+try{
+let d=await get(S+path(s)+"/teams?limit=1000");
+if(n!==token)return;
+let list=(d.sports||[]).flatMap(x=>x.leagues||[]).flatMap(x=>x.teams||[]).map(x=>x.team||x);
+out.innerHTML="<h1>College Teams</h1>";
+let q=document.createElement("input"),body=document.createElement("div");
+q.placeholder="Search college";
+out.append(q,body);
 function render(){
-list.replaceChildren();
-
-players.filter(p=>
-(p.displayName||p.fullName||"")
-.toLowerCase().includes(search.value.toLowerCase())&&
-(!position.value||
-p.position?.abbreviation===position.value)&&
-(!year.value||
-(p.experience?.displayValue||
-p.experience?.name)===year.value)
-).forEach(p=>{
-list.append(playerCard(
-p.displayName||p.fullName,
-teamName+" • "+(p.position?.abbreviation||"")+
-(p.jersey?" • #"+p.jersey:""),
-p.headshot?.href,p.id,sport
-));
-});
+body.replaceChildren();
+list.filter(t=>(t.displayName||"").toLowerCase().includes(q.value.toLowerCase())).sort((a,b)=>a.displayName.localeCompare(b.displayName)).forEach(t=>{
+let c=document.createElement("div");
+c.className="card player";
+c.innerHTML=img(logo(t.id),"logo")+"<h3>"+esc(t.displayName)+"</h3>";
+c.onclick=()=>teamPage(t.id,s,year(),t.displayName);
+body.append(c)
+})
 }
-
-search.oninput=render;
-position.onchange=render;
-year.onchange=render;
-render();
-
-}catch(e){
-if(req===requestNumber)
-results.textContent="Roster unavailable: "+e.message;
+q.oninput=render;render()
+}catch(e){if(n===token)out.textContent=e.message}
 }
+async function teamPage(id,s,y,name=""){
+let n=page("Loading team...");
+sport.value=s;
+history.replaceState(null,"","?sport="+s+"&team="+id+"&year="+y);
+let b=S+path(s)+"/teams/"+id;
+let [info,r,sch]=await Promise.all([opt(b),opt(b+"/roster?season="+apiYear(y,s)),opt(b+"/schedule?season="+apiYear(y,s))]);
+if(n!==token)return;
+let t=info.team||{};
+name=t.displayName||name||"College "+id;
+out.innerHTML='<div class="card">'+img(logo(id),"large")+"<h1>"+esc(name)+"</h1></div>";
+let pick=document.createElement("select");
+for(let i=year();i>=1990;i--){
+let o=document.createElement("option");o.value=i;o.textContent=label(i,s);pick.append(o)
 }
-
-function showFavorites(){
-startPage();
-results.innerHTML="<h1>Favorite Athletes</h1>";
-
-if(!favorites.length){
-results.innerHTML+="<p>Open an athlete profile and press Add Favorite.</p>";
-return;
+pick.value=y;pick.onchange=()=>teamPage(id,s,+pick.value,name);
+out.append(pick);
+let content=document.createElement("div");
+btn(out,"Roster",roster);
+btn(out,"Schedule",schedule);
+out.append(content);
+function roster(){
+content.innerHTML="<h2>"+esc(label(y,s))+" Roster</h2>";
+let returned=Number(r.season?.year||r.seasonYear||0);
+if((returned&&returned!==apiYear(y,s))||(+y!==year()&&!returned)){
+content.innerHTML+="<p>Historical roster season cannot be verified.</p>";return
 }
-
-favorites.forEach(p=>{
-results.append(playerCard(
-p.name,p.team,p.photo,p.id,p.sport
-));
-});
-}
-
-async function showCompare(){
-const req=startPage();
-results.innerHTML="<h1>Player Comparison</h1>";
-
-if(comparePlayers.length<2){
-results.innerHTML+="<p>Add two athletes using the Add to Compare button on their profiles.</p>";
-
-comparePlayers.forEach(p=>{
-results.append(playerCard(
-p.name,p.team,p.photo,p.id,p.sport
-));
-});
-return;
-}
-
-const players=[...comparePlayers];
-
-results.innerHTML+="<p>Loading comparison...</p>";
-
-const data=await Promise.all(players.map(
-p=>fetchPlayer(p.id,p.sport)
-));
-
-if(req!==requestNumber)return;
-
-results.innerHTML="<h1>Player Comparison</h1>";
-
-const grid=document.createElement("div");
-grid.className="grid";
-
+let players=(r.athletes||[]).flatMap(g=>Array.isArray(g.items)?g.items:[g]);
+if(!players.length)content.innerHTML+="<p>Roster unavailable.</p>";
 players.forEach(p=>{
-grid.append(playerCard(
-p.name,p.team,p.photo,p.id,p.sport
-));
+let c=card(p.displayName||p.fullName,name,p.id,s,p.headshot?.href,[p.jersey?"#"+p.jersey:"",p.position?.abbreviation,cls(p),p.displayHeight,p.displayWeight].filter(Boolean).join(" · "));
+c.insertAdjacentHTML("afterbegin",img(logo(id),"logo"));
+content.append(c)
+})
+}
+function schedule(){
+content.innerHTML="<h2>"+esc(label(y,s))+" Schedule</h2>";
+let returned=Number(sch.season?.year||0);
+if((returned&&returned!==apiYear(y,s))||(+y!==year()&&!returned)){
+content.innerHTML+="<p>Historical schedule cannot be verified.</p>";return
+}
+let rows=(sch.events||[]).map(e=>[esc(e.date?.slice(0,10)),esc(e.name),esc(e.competitions?.[0]?.status?.type?.description)]);
+content.innerHTML+=rows.length?tbl(["Date","Game","Status"],rows):"<p>Schedule unavailable.</p>"
+}
+roster()
+}
+function favoritesPage(){
+page();
+out.innerHTML="<h1>Favorites</h1>";
+fav.forEach(p=>out.append(card(p.name,p.team,p.id,p.sport,p.photo)));
+if(!fav.length)out.innerHTML+="<p>No saved athletes.</p>"
+}
+async function comparePage(){
+let n=page("Loading comparison...");
+if(compare.length<2){out.textContent="Add two athletes from their profiles.";return}
+let d=await Promise.all(compare.map(p=>data(p.id,p.sport)));
+if(n!==token)return;
+out.innerHTML="<h1>Player Comparison</h1>"+tbl(["Attribute",...compare.map(p=>p.name)],[["Height",...d.map(x=>esc(x.a.displayHeight))],["Weight",...d.map(x=>esc(x.a.displayWeight))],["Position",...d.map(x=>esc(x.a.position?.displayName))],["Class",...d.map(x=>esc(cls(x.a)))]])
+}
+async function rankings(){
+let s=sport.value,n=page("Loading rankings...");
+let d=await opt(S+path(s)+"/rankings");
+if(n!==token)return;
+out.innerHTML="<h1>Rankings</h1>";
+(d.rankings||[]).forEach(r=>{
+out.insertAdjacentHTML("beforeend","<h2>"+esc(r.name)+"</h2>"+tbl(["Rank","College"],(r.ranks||[]).map(p=>[esc(p.current),teamLink(p.team?.id,p.team?.displayName,s,year())])))
 });
-
-results.append(grid);
-
-const fields=[
-["Position",a=>a.position?.displayName],
-["Height",a=>a.displayHeight],
-["Weight",a=>a.displayWeight],
-["Class",a=>a.experience?.displayValue]
-];
-
-let rows=fields.map(([label,fn])=>
-"<tr><td>"+esc(label)+"</td>"+
-data.map(d=>"<td>"+esc(fn(d.a))+"</td>").join("")+
-"</tr>").join("");
-
-if(players[0].sport===players[1].sport){
-const first=extractQuickStats(data[0].overview);
-const second=extractQuickStats(data[1].overview);
-
-first.forEach(s=>{
-const match=second.find(t=>
-t.label===s.label&&t.ca
+if(!d.rankings?.length)out.innerHTML+="<p>Rankings unavailable.</p>"
+}
+async function standings(){
+let s=sport.value,n=page("Loading standings...");
+let d=await opt("https://site.api.espn.com/apis/v2/sports/"+path(s)+"/standings");
+if(n!==token)return;
+out.innerHTML="<h1>Standings</h1>";
+(d.children||[]).forEach(c=>{
+out.insertAdjacentHTML("beforeend","<h2>"+esc(c.name)+"</h2>"+tbl(["College","Record"],(c.standings?.entries||[]).map(e=>[teamLink(e.team?.id,e.team?.displayName,s,year()),esc(e.stats?.find(x=>x.name==="overall")?.displayValue)])))
+});
+if(!d.children?.length)out.innerHTML+="<p>Standings unavailable.</p>"
+}
+document.getElementById("query").onkeydown=e=>{if(e.key==="Enter")search()};
+let q=new URLSearchParams(location.search),s=q.get("sport");
+if(["college-football","mens-college-basketball","womens-college-basketball"].includes(s)){
+sport.value=s;
+if(/^\d+$/.test(q.get("player")))player(q.get("player"),s);
+else if(/^\d+$/.test(q.get("team")))teamPage(q.get("team"),s,+q.get("year")||year())
+}
+</script>
+</body>
+</html>
