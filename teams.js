@@ -240,6 +240,7 @@ async function openTeam(id,s,y,name=""){
   }
 
   async function showDepth(){
+  return loadDepthChart(content,id,s,y);
     content.textContent="Loading depth chart...";
 
     let d=await opt(
