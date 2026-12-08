@@ -397,3 +397,45 @@ athleteData = async function(id,s){
 
   return d;
 };
+// Clickable high school research links
+
+const previousOpenAthlete = openAthlete;
+
+openAthlete = async function(id,s,fallback={}){
+  await previousOpenAthlete(id,s,fallback);
+
+  const out = $("out");
+  const heading = out.querySelector("h1");
+
+  if(!heading)return;
+
+  const name = heading.textContent.trim();
+
+  out.querySelectorAll(".stat").forEach(card=>{
+    if(!card.textContent.toLowerCase().includes("high school"))return;
+
+    const value = card.querySelector("b");
+
+    if(!value || value.textContent.trim()!=="Unavailable")return;
+
+    value.replaceChildren();
+
+    ["247Sports","On3"].forEach(source=>{
+      const domain = source==="On3"
+        ?"on3.com":"247sports.com";
+
+      const link = document.createElement("a");
+
+      link.href = "https://www.google.com/search?q="+
+        encodeURIComponent("site:"+domain+" "+name+" high school");
+
+      link.textContent = source+" ↗";
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.style.display = "block";
+      link.style.marginTop = "8px";
+
+      value.append(link);
+    });
+  });
+};
