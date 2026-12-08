@@ -17,3 +17,4 @@ jobs:
             -o response.json
 
           python -c "import json; d=json.load(open('response.json')); print('Records:',len(d['data'])); print('Fields:',list(d['data'][0].keys())); print('Relationships:',list(d['data'][0].get('relationships',{}).keys()))"
+          python -c "import json; d=json.load(open('response.json')); print(json.dumps(d['data'][0]['relationships']['positions'],indent=2)[:4000])"
