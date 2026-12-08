@@ -2,17 +2,35 @@ name: Update Depth Charts
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 12 * * *"
+
+permissions:
+  contents: write
 
 jobs:
-  test-api:
+  update:
     runs-on: ubuntu-latest
     steps:
-      - name: Test CFB Update API
+      - uses: actions/checkout@v4
+
+      - name: Download depth charts
         env:
           CFBUPDATE_API_KEY: ${{ secrets.CFBUPDATE_API_KEY }}
         run: |
           curl --fail --silent --show-error \
             -H "Authorization: Bearer $CFBUPDATE_API_KEY" \
-            "https://cfbupdate.com/api/v1/developer/organizations/auburn/depth-charts?type=offense" \
-            -o response.json
-          python -c "import json; d=json.load(open('response.json')); assert d.get('data'); print('API connection successful')"
+            "https://cfbupdate.com/api/v1/developer/depth-charts?season=2026" \
+            -o depthcharts-new.json
+
+          python -c "import json; d=json.load(open('depthcharts-new.json')); assert d.get('data'); print('Charts downloaded:',len(d['data'])); print('Metadata:',d.get('meta')); print('Links:',d.get('links'))"
+
+          mv depthcharts-new.json depthcharts.json
+
+      - name: Save depth charts
+        run: |
+          git config user.name "AthleteBase Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add depthcharts.json
+          git diff --cached --quiet || git commit -m "Update football depth charts"
+          git push
