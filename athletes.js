@@ -323,3 +323,77 @@ async function openAthlete(id,s,fallback={}) {
     `<div class="card"><h2>Recruiting Research</h2>
     ${links}<p>External research links.</p></div>`);
     }
+// AthleteBase biography upgrade
+
+const oldClassYear = classYear;
+
+classYear = function(a) {
+  let v = a.experience?.displayValue ||
+    a.experience?.abbreviation ||
+    a.experience?.name ||
+    a.class?.displayName ||
+    a.class?.name ||
+    a.classYear ||
+    a.academicYear ||
+    a.year;
+
+  if(typeof v === "string"){
+    let text = v.toLowerCase().trim();
+
+    let classes = {
+      "freshman":"FR",
+      "sophomore":"SO",
+      "junior":"JR",
+      "senior":"SR",
+      "redshirt freshman":"RS-FR",
+      "redshirt sophomore":"RS-SO",
+      "redshirt junior":"RS-JR",
+      "redshirt senior":"RS-SR",
+      "graduate student":"GR",
+      "graduate":"GR"
+    };
+
+    return classes[text] || v;
+  }
+
+  return oldClassYear(a);
+};
+
+highSchool = function(a){
+  let h = a.highSchool ||
+    a.highschool ||
+    a.highSchoolName ||
+    a.education?.highSchool ||
+    a.preCollege?.highSchool;
+
+  return typeof h === "string"
+    ? h
+    : h?.name || h?.displayName;
+};
+
+const previousAthleteData = athleteData;
+
+athleteData = async function(id,s){
+  let d = await previousAthleteData(id,s);
+
+  let core = await opt(
+    "https://sports.core.api.espn.com/v2/sports/"+
+    path(s)+"/leagues/"+s+"/athletes/"+id
+  );
+
+  core = core.athlete || core;
+
+  let a = d.a || {};
+
+  d.a = {
+    ...core,
+    ...a,
+    experience: a.experience || core.experience,
+    classYear: a.classYear || core.classYear,
+    highSchool: highSchool(a) || highSchool(core),
+    birthPlace: a.birthPlace || core.birthPlace,
+    hometown: a.hometown || core.hometown
+  };
+
+  return d;
+};
