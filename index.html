@@ -297,6 +297,119 @@ sport.value=s;
 if(/^\d+$/.test(q.get("player")))player(q.get("player"),s);
 else if(/^\d+$/.test(q.get("team")))teamPage(q.get("team"),s,+q.get("year")||year())
 }
-</script>
+// AthleteBase 6.0 upgrade
+
+function cleanName(name){
+  if(!name)return "Unavailable";
+  if(!name.includes("-"))return name;
+  return name.replace(/-/g," ")
+    .replace(/\b\w/g,c=>c.toUpperCase())
+    .replace(/\b(Utsa|Ucla|Usc|Ucf|Unlv|Smu|Tcu|Lsu|Byu|Uab|Utep|Uconn)\b/g,
+    c=>c==="Uconn"?"UConn":c.toUpperCase());
+}
+
+const originalTeamLink=teamLink;
+
+teamLink=function(id,name,s,y){
+  return originalTeamLink(id,cleanName(name),s,y);
+};
+
+const originalCard=card;
+
+card=function(name,team,id,s,picture,extra=""){
+  return originalCard(name,cleanName(team),id,s,picture,extra);
+};
+
+const originalTeamPage=teamPage;
+
+teamPage=async function(id,s,y,name=""){
+  await originalTeamPage(id,s,y,cleanName(name));
+
+  const params=new URLSearchParams(location.search);
+  if(params.get("team")!==String(id))return;
+
+  btn(out,"Depth Chart",()=>depthChart(id,s,y));
+};
+
+async function depthChart(id,s,y){
+  const panel=document.createElement("div");
+  panel.className="card";
+  panel.innerHTML="<h2>Depth Chart</h2><p>Loading...</p>";
+  out.append(panel);
+
+  const d=await opt(
+    S+path(s)+"/teams/"+id+
+    "/depthcharts?season="+apiYear(y,s)
+  );
+
+  panel.innerHTML="<h2>"+esc(label(y,s))+" Depth Chart</h2>";
+
+  const returned=Number(d.season?.year||0);
+
+  if((returned&&returned!==apiYear(y,s))||
+    (+y!==year()&&!returned)){
+    panel.innerHTML+="<p>Historical depth chart cannot be verified.</p>";
+    return;
+  }
+
+  let count=0;
+
+  (d.depthCharts||[]).forEach(group=>{
+    const heading=document.createElement("h3");
+    heading.textContent=group.name||"Depth Chart";
+    panel.append(heading);
+
+    Object.entries(group.positions||{}).forEach(([key,pos])=>{
+      const title=document.createElement("h3");
+      title.textContent=pos.position?.displayName||key.toUpperCase();
+      panel.append(title);
+
+      (pos.athletes||[]).forEach(entry=>{
+        const a=entry.athlete||entry;
+
+        if(!a.displayName&&!a.fullName)return;
+
+        panel.append(card(
+          a.displayName||a.fullName,
+          "Depth Chart",
+          a.id,s,a.headshot?.href,
+          entry.rank?"Depth rank: "+entry.rank:""
+        ));
+
+        count++;
+      });
+    });
+  });
+
+  if(!count){
+    panel.innerHTML+="<p>Official depth chart data unavailable from this source.</p>";
+  }
+}
+
+const upgradeStyle=document.createElement("style");
+
+upgradeStyle.textContent=`
+body{letter-spacing:.15px}
+header{border-bottom:2px solid #f5c542}
+.card{padding:20px;border-radius:16px}
+.player{flex-wrap:wrap}
+.player h3{font-size:19px;margin:6px 0}
+.large{width:210px;object-fit:contain}
+.photo{width:95px;border-radius:10px}
+.logo{object-fit:contain}
+.stat{border:1px solid #353943}
+.stat b{font-size:23px}
+th{background:#252933}
+tr:nth-child(even){background:#191c24}
+button{margin:4px 2px}
+nav button{background:#252933;color:white}
+a{text-decoration:none}
+a:hover{text-decoration:underline}
+`;
+
+document.head.append(upgradeStyle);
+
+document.querySelector("footer").innerHTML=
+"AthleteBase © 2026<br>Version 6.0<br>Independent database · ESPN data";</script>
 </body>
 </html>
