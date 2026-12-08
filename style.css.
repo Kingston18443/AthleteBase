@@ -1,0 +1,197 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --gold: #f5c542;
+  --background: #090b10;
+  --card: #151820;
+  --border: #30343d;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 22px;
+  background: var(--card);
+  color: var(--gold);
+  font-size: 32px;
+  font-weight: bold;
+  border-bottom: 2px solid var(--gold);
+}
+
+nav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px;
+  background: var(--card);
+}
+
+nav button {
+  background: #252933;
+  color: white;
+  white-space: nowrap;
+}
+
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 16px;
+  min-width: 0;
+}
+
+button {
+  background: var(--gold);
+  color: black;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 4px;
+}
+
+input, select {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  background: #20242d;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 12px 0;
+  min-width: 0;
+}
+
+h2, h3, a {
+  color: var(--gold);
+}
+
+p {
+  color: #b8bac1;
+  line-height: 1.5;
+}
+
+a {
+  text-decoration: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,130px),1fr));
+  gap: 10px;
+}
+
+.stat {
+  background: #252933;
+  padding: 14px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  color: #aaa;
+}
+
+.stat b {
+  display: block;
+  color: var(--gold);
+  font-size: 21px;
+  margin-top: 7px;
+}
+
+.person, .player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: var(--card);
+  color: white;
+  width: 100%;
+}
+
+.photo {
+  width: 90px;
+  object-fit: contain;
+}
+
+.large {
+  width: 190px;
+  max-width: 100%;
+}
+
+.logo {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.scroll, .table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+td, th {
+  padding: 12px;
+  border-bottom: 1px solid #333;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  color: var(--gold);
+  background: #252933;
+}
+
+tr:nth-child(even) {
+  background: #191c24;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #aaa;
+  font-size: 12px;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media(max-width:600px) {
+  .grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  .stat b {
+    font-size: 18px;
+  }
+}
