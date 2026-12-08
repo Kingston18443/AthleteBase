@@ -439,3 +439,20 @@ openAthlete = async function(id,s,fallback={}){
     });
   });
 };
+const databaseAthleteData = athleteData;
+
+athleteData = async function(id,s){
+  const d = await databaseAthleteData(id,s);
+
+  const name = d.a.displayName || d.a.fullName || "";
+
+  if(typeof findHighSchool === "function"){
+    const hs = findHighSchool(name,s);
+
+    if(hs){
+      d.a.highSchool = hs.school;
+    }
+  }
+
+  return d;
+};
