@@ -14,23 +14,54 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download depth charts
+      - name: Download full depth charts
         env:
           CFBUPDATE_API_KEY: ${{ secrets.CFBUPDATE_API_KEY }}
         run: |
-          curl --fail --silent --show-error \
-            -H "Authorization: Bearer $CFBUPDATE_API_KEY" \
-            "https://cfbupdate.com/api/v1/developer/depth-charts?season=2026" \
-            -o depthcharts-new.json
+          python <<'PY'
+          import json, os, urllib.request, time
 
-          python -c "import json; d=json.load(open('depthcharts-new.json')); assert d.get('data'); print('Charts downloaded:',len(d['data'])); print('Metadata:',d.get('meta')); print('Links:',d.get('links'))"
+          base = "https://cfbupdate.com/api/v1/developer"
+          headers = {
+              "Authorization": "Bearer " + os.environ["CFBUPDATE_API_KEY"],
+              "Accept": "application/json"
+          }
 
-          mv depthcharts-new.json depthcharts.json
+          def get(path):
+              req = urllib.request.Request(base + path, headers=headers)
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.load(r)
+
+          directory = get("/depth-charts?season=2026")
+          teams = {}
+
+          for chart in directory["data"]:
+              org = chart["relationships"]["organization"]["attributes"]
+              teams[org["slug"]] = org
+
+          results = []
+          for slug in sorted(teams):
+              data = get("/organizations/" + slug + "/depth-charts?season=2026")
+              results.extend(data["data"])
+              print("Downloaded:", slug)
+              time.sleep(2)
+
+          assert any(
+              c.get("relationships", {}).get("positions")
+              for c in results
+          ), "No player positions returned"
+
+          with open("depthcharts.json", "w") as f:
+              json.dump({"data": results}, f)
+
+          print("Teams:", len(teams))
+          print("Depth charts:", len(results))
+          PY
 
       - name: Save depth charts
         run: |
           git config user.name "AthleteBase Bot"
           git config user.email "bot@users.noreply.github.com"
           git add depthcharts.json
-          git diff --cached --quiet || git commit -m "Update football depth charts"
+          git diff --cached --quiet || git commit -m "Update full depth charts"
           git push
