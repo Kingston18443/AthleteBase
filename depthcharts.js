@@ -95,3 +95,85 @@ async function loadDepthChart(content,id,s,y){
     content.append(link);
   }
 }
+const originalDepthLoader = loadDepthChart;
+
+loadDepthChart = async function(content,id,s,y){
+  await originalDepthLoader(content,id,s,y);
+
+  if(!content.textContent.includes(
+    "No verified depth chart available"
+  ))return;
+
+  if(s==="college-football"){
+    const link=document.createElement("a");
+    link.href="https://www.ourlads.com/ncaa-football-depth-charts/";
+    link.target="_blank";
+    link.rel="noopener";
+    link.textContent="Browse published football depth charts";
+    content.append(link);
+  }
+
+  const r=await opt(
+    SITE+path(s)+"/teams/"+id+
+    "/roster?season="+apiSeason(y,s)
+  );
+
+  const returned=Number(r.season?.year||r.seasonYear||0);
+
+  if(returned&&returned!==apiSeason(y,s))return;
+  if(!returned&&y!==seasonYear())return;
+
+  const players=arr(r.athletes).flatMap(g=>
+    Array.isArray(g.items)?g.items:[g]
+  );
+
+  if(!players.length)return;
+
+  const groups={};
+
+  players.forEach(p=>{
+    const position=p.position?.displayName||
+      p.position?.abbreviation||"Other";
+
+    (groups[position]??=[]).push(p);
+  });
+
+  const heading=document.createElement("h2");
+  heading.textContent="Roster by Position";
+  content.append(heading);
+
+  const note=document.createElement("p");
+  note.textContent="Unranked roster — starters and backups are not confirmed.";
+  content.append(note);
+
+  Object.entries(groups).forEach(([position,players])=>{
+    const card=document.createElement("div");
+    card.className="card";
+
+    const title=document.createElement("h2");
+    title.textContent=position;
+    card.append(title);
+
+    players.sort((a,b)=>
+      (a.displayName||a.fullName||"").localeCompare(
+        b.displayName||b.fullName||""
+      )
+    ).forEach(p=>{
+      const b=document.createElement("button");
+      b.className="card person";
+
+      b.innerHTML=image(p.headshot?.href,"photo")+
+        `<div>
+        <h3>${esc(p.displayName||p.fullName)}</h3>
+        <p>#${esc(p.jersey)} · ${esc(classYear(p))}</p>
+        <p>${esc(p.displayHeight)} · ${esc(p.displayWeight)}</p>
+        </div>`;
+
+      b.disabled=!p.id;
+      b.onclick=()=>openAthlete(p.id,s,p);
+      card.append(b);
+    });
+
+    content.append(card);
+  });
+};
